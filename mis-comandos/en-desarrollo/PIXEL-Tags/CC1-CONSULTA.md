@@ -70,6 +70,27 @@ Copia todo el bloque en la respuesta del Custom Command:
             {{- sendMessage nil "⚠️ Este embed está vacío o tiene datos incompletos." -}}
           {{- else -}}
             {{- $parsed := jsonToSdict $body -}}
+            {{- /* Normalize nested objects to SDict and fields to a slice of SDict. */ -}}
+            {{- range $nested := cslice "author" "footer" "image" "thumbnail" -}}
+              {{- if $parsed.HasKey $nested -}}
+                {{- $value := $parsed.Get $nested -}}
+                {{- if eq (kindOf $value) "map" -}}
+                  {{- $parsed.Set $nested (sdict $value) -}}
+                {{- end -}}
+              {{- end -}}
+            {{- end -}}
+            {{- if $parsed.HasKey "fields" -}}
+              {{- $rawFields := $parsed.Get "fields" -}}
+              {{- $fields := cslice -}}
+              {{- range $field := $rawFields -}}
+                {{- $fields = $fields.Append (sdict $field) -}}
+              {{- end -}}
+              {{- $parsed.Set "fields" $fields -}}
+            {{- end -}}
+            {{- sendMessage nil (cembed $parsed) -}}
+          {{- end -}}
+        {{- else -}}
+            {{- $parsed := jsonToSdict $body -}}
             {{- sendMessage nil (cembed $parsed) -}}
           {{- end -}}
         {{- else -}}
