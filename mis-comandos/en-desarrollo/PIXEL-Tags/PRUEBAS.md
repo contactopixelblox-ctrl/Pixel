@@ -1,0 +1,66 @@
+# PIXEL Tags v1 — Matriz de pruebas
+
+**Estado:** pruebas documentadas; todavía no ejecutadas en un servidor YAGPDB real.
+
+## Antes de probar
+
+- [ ] Crear CC1 con trigger type **Command** y trigger `tag`.
+- [ ] Crear CC2 con trigger type **Command** y trigger `tag-admin`.
+- [ ] Confirmar el activador real del servidor; ambos códigos usan `.ServerPrefix` en sus mensajes de ayuda.
+- [ ] Hacer las primeras pruebas en un canal privado de pruebas.
+- [ ] No importar ni editar datos de producción: esta versión solo admite tags de texto.
+- [ ] Confirmar que ambos CC están habilitados y que no existe otro comando con el mismo trigger que interfiera.
+
+## CC1 — Consulta
+
+| Prueba | Acción | Resultado esperado |
+|---|---|---|
+| C1-01 | Ejecutar el activador + `tag` | Embed de ayuda con el activador real |
+| C1-02 | Ejecutar el activador + `tag lista` sin tags guardados | Mensaje de lista vacía |
+| C1-03 | Crear un tag de prueba desde CC2 y ejecutar `tag lista` | El tag aparece en la lista |
+| C1-04 | Ejecutar `tag bienvenida` para un tag existente de texto | Publica exactamente el contenido guardado |
+| C1-05 | Consultar un nombre inexistente | Mensaje controlado de tag no encontrado |
+| C1-06 | Consultar un nombre con espacios o caracteres no admitidos | Mensaje de nombre no válido |
+| C1-07 | Consultar un registro de tipo distinto de texto (solo en entorno de prueba) | No intenta publicarlo como texto; informa que el tipo no está soportado |
+| C1-08 | Guardar más de 15 tags de prueba | La lista muestra hasta 15; no debe asumirse que hay paginación |
+
+## CC2 — Administración y permisos
+
+| Prueba | Acción | Resultado esperado |
+|---|---|---|
+| C2-01 | Ejecutar `tag-admin` como administrador | Embed de ayuda con el activador real |
+| C2-02 | Ejecutar `tag-admin` con una cuenta sin permiso Administrador | Acceso denegado |
+| C2-03 | Crear `bienvenida` con texto | Se guarda y confirma la creación |
+| C2-04 | Intentar crear `bienvenida` otra vez | Advierte que ya existe; no sobrescribe |
+| C2-05 | Intentar crear un nombre con espacios, tildes o símbolos | Rechaza el nombre |
+| C2-06 | Crear un tag sin texto suficiente | Muestra uso correcto |
+| C2-07 | Crear o editar texto superior a 1800 caracteres | Rechaza el contenido largo |
+| C2-08 | Ver un tag existente | Muestra vista previa |
+| C2-09 | Editar un tag existente | Actualiza el contenido |
+| C2-10 | Editar o ver un tag inexistente | Mensaje controlado de tag no encontrado |
+| C2-11 | Borrar sin escribir `confirmar` | No borra; explica la confirmación requerida |
+| C2-12 | Borrar con confirmación explícita un tag de prueba | Elimina el tag y confirma |
+| C2-13 | Consultar el tag borrado desde CC1 | Mensaje de tag no encontrado |
+
+## Integridad y límites
+
+- [ ] Confirmar que CC1 y CC2 usan la misma clave `pixeltags_v1:tag:<nombre>` y el mismo usuario DB global `0`.
+- [ ] Confirmar que editar un tag de texto no afecta otros tags.
+- [ ] No probar la edición sobre registros de tipo embed, imagen u otro formato: CC2 reescribe el registro como tipo texto.
+- [ ] Revisar los logs del editor de YAGPDB si cualquier CC devuelve error de plantilla.
+- [ ] Registrar aquí fecha, responsable y resultado real de cada prueba antes de marcarla como superada.
+
+## Criterio para declarar v1 lista
+
+No declarar PIXEL Tags v1 como lista hasta completar todas las pruebas críticas de consulta, creación, edición, borrado y permisos en un servidor de prueba. La revisión estática y la existencia de estos archivos no demuestran que el runtime haya funcionado.
+
+## Archivos del prototipo
+
+- [CC1 — Consulta](./CC1-CONSULTA.md)
+- [CC2 — Administración](./CC2-ADMINISTRACION.md)
+
+## Fuentes oficiales consultadas
+
+- [YAGPDB — Custom Commands](https://github.com/botlabs-gg/yagpdb-docs-v2/blob/master/content/docs/custom-commands/commands.md)
+- [YAGPDB — funciones de plantillas](https://github.com/botlabs-gg/yagpdb-docs-v2/blob/master/content/docs/reference/templates/functions.md)
+- [YAGPDB — sintaxis y datos](https://github.com/botlabs-gg/yagpdb-docs-v2/blob/master/content/docs/reference/templates/syntax-and-data.md)
