@@ -11,7 +11,7 @@
 
 La revisión del código fuente oficial confirma dos detalles importantes:
 
-- `jsonToSdict` devuelve un error cuando el JSON no es válido. En el sistema de plantillas, ese error puede interrumpir la ejecución; no hemos encontrado una función `try/catch` documentada que permita convertirlo en un mensaje controlado.
+- `jsonToSdict` devuelve un error cuando el JSON no es válido. La documentación oficial sí describe `try`/`catch`; CC3 ahora envuelve el parseo y la validación para mostrar un mensaje controlado si falla.
 - `cembed` acepta un diccionario y lo convierte a la estructura de embed de Discord. Por eso CC1 ya contiene una conversión estática: parsea el JSON guardado y llama a `cembed`.
 
 El flujo esperado es: CC3 recibe y parsea JSON válido, guarda el texto original como `embed-json`, y CC1 lo convierte al consultarlo. La conversión está revisada en el código, pero aún no probada en un servidor real. No uses JSON mal formado en producción.
@@ -44,7 +44,7 @@ Este bloque es un **prototipo de validación y almacenamiento**. Añade un coman
   {{- else if not (hasPrefix "{" (trimSpace $raw)) -}}
     {{- sendMessage nil "⚠️ El JSON debe comenzar con un objeto `{ ... }`." -}}
   {{- else -}}
-    {{- /* JSON inválido devuelve error de plantilla; no hay captura local tipo try/catch confirmada. */ -}}
+    {{- try -}}
     {{- $parsed := jsonToSdict $raw -}}
     {{- $hasEmbedField := or ($parsed.HasKey "title") ($parsed.HasKey "description") ($parsed.HasKey "url") ($parsed.HasKey "color") ($parsed.HasKey "image") ($parsed.HasKey "thumbnail") ($parsed.HasKey "author") ($parsed.HasKey "footer") ($parsed.HasKey "fields") -}}
     {{- $validShape := true -}}
@@ -83,6 +83,9 @@ Este bloque es un **prototipo de validación y almacenamiento**. Añade un coman
       {{- dbSet 0 $key (sdict "name" $name "type" "embed-json" "content" $raw) -}}
       {{- sendMessage nil (print "✅ Se guardó el tag embed `" $name "`. Pruébalo con `" $prefix "tag " $name "` en el canal de pruebas.") -}}
     {{- end -}}
+    {{- catch -}}
+      {{- sendMessage nil "⚠️ No se pudo procesar el JSON. Revisa la sintaxis y que sea un objeto JSON válido." -}}
+    {{- end -}}
   {{- end -}}
 {{- end -}}
 ```
@@ -107,7 +110,7 @@ Usa una URL de imagen real al probar. El ejemplo no demuestra que el enlace exis
 
 ## Limitaciones conocidas
 
-1. `jsonToSdict` devuelve error ante JSON mal formado; no hay un `try/catch` confirmado en las funciones de plantillas. No uses JSON inválido en producción.
+1. CC3 usa `try`/`catch` alrededor del parseo y la validación para intentar responder con un aviso ante JSON inválido u otro error dentro del bloque. Aun así, prueba este comportamiento en un servidor privado.
 2. CC3 guarda el JSON original; CC1 lo convierte a `cembed` al consultarlo. La integración solo está revisada estáticamente.
 3. La conversión de CC1 está implementada estáticamente, pero no está probada en YAGPDB real.
 4. La expresión regular de extracción usa `\\s` y `\\S` dentro de la cadena del template para que el motor de regexp reciba `\s` y `\S`. La extracción debe verificarse con el activador real, JSON multilínea y nombres válidos; no se ha ejecutado en YAGPDB.
@@ -116,7 +119,7 @@ Usa una URL de imagen real al probar. El ejemplo no demuestra que el enlace exis
 
 ## Siguiente paso técnico
 
-Probar en un servidor privado: JSON válido sencillo, JSON con `fields`, URLs y colores; después probar JSON inválido para registrar el comportamiento exacto del runtime. CC2 debe seguir limitado a tags de texto: editar un embed con CC2 lo convertiría a tipo texto, por lo que no debe usarse sobre registros `embed-json` hasta añadir edición por tipo.
+Probar en un servidor privado: JSON válido sencillo, JSON con `fields`, URLs y colores, y JSON inválido para confirmar el mensaje controlado de `catch`. CC2 debe seguir limitado a tags de texto: editar un embed con CC2 lo convertiría a tipo texto, por lo que no debe usarse sobre registros `embed-json` hasta añadir edición por tipo.
 
 ## Fuentes oficiales
 
