@@ -42,6 +42,20 @@
 | C2-12 | Borrar con confirmación explícita un tag de prueba | Elimina el tag y confirma |
 | C2-13 | Consultar el tag borrado desde CC1 | Mensaje de tag no encontrado |
 
+## CC3 — Embeds JSON (prototipo; no instalar aún)
+
+| Prueba | Acción | Resultado esperado |
+|---|---|---|
+| E3-01 | Ejecutar el comando sin argumentos suficientes | Muestra el uso correcto |
+| E3-02 | Intentar crear un embed con nombre inválido | Rechaza el nombre |
+| E3-03 | Intentar duplicar un nombre existente | No sobrescribe el tag |
+| E3-04 | Probar JSON válido con title y description | Guarda el JSON original como tipo `embed-json` |
+| E3-05 | Probar JSON mal formado en canal de pruebas | Registrar el error exacto; todavía no se garantiza respuesta controlada |
+| E3-06 | Probar JSON multilínea con activador personalizado | La extracción conserva el JSON completo |
+| E3-07 | Consultar un tag `embed-json` desde CC1 | CC1 aún no debe publicarlo; integración pendiente |
+
+**Advertencia:** CC3 es únicamente un prototipo de almacenamiento. No se considera terminado hasta que JSON inválido tenga un manejo de error seguro y CC1 pueda convertir los campos anidados a un embed publicable.
+
 ## Integridad y límites
 
 - [ ] Confirmar que CC1 y CC2 usan la misma clave `pixeltags_v1:tag:<nombre>` y el mismo usuario DB global `0`.
@@ -58,6 +72,7 @@ No declarar PIXEL Tags v1 como lista hasta completar todas las pruebas críticas
 
 - [CC1 — Consulta](./CC1-CONSULTA.md)
 - [CC2 — Administración](./CC2-ADMINISTRACION.md)
+- [CC3 — Embeds JSON (prototipo)](./CC3-EMBEDS-JSON.md)
 
 ## Fuentes oficiales consultadas
 
