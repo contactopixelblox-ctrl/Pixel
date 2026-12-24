@@ -1,109 +1,133 @@
 # PIXEL Tags v1 — Diseño técnico
 
-- **Estado:** Diseño; todavía no es código instalable.
+- **Estado:** diseño revisado; falta probar un prototipo en YAGPDB antes del código instalable.
 - **Proyecto:** PIXELITO BLOX
-- **Prefijo elegido:** `;`
-- **Contenido:** texto, enlaces, imágenes y embeds.
+- **Prefijo elegido:** `;tag` (invocación explícita para evitar capturar todo `;...`).
+- **Contenido:** texto, enlaces, imágenes y embeds; JSON de embed como modo de entrada.
 - **Permisos:** administradores y roles configurables.
-- **Estadísticas:** no se implementan en v1.
+- **Estadísticas:** no en v1.
+- **Papelera:** descartada.
+- **Objetivo de arquitectura:** 3 Custom Commands (CC); cifra de diseño, pendiente de validar en pruebas reales.
 
-## 1. Objetivo
+## 1. Objetivo y decisiones
 
-Crear un sistema propio de tags/snippets para guardar respuestas reutilizables y publicarlas desde YAGPDB. La implementación debe ser fácil de mantener, segura frente a entradas no autorizadas y compatible con los CCs existentes.
+Crear un sistema propio de tags/snippets para guardar respuestas reutilizables y publicarlas desde YAGPDB. Debe ser fácil de mantener, seguro frente a entradas no autorizadas y compatible con otros CCs del servidor.
 
-## 2. Decisión importante sobre el trigger
+Se mantiene `;tag <nombre>` como invocación principal. No usar un trigger genérico `;` ni alias directos como `;reglas` hasta auditar los triggers que ya están instalados.
 
-El sistema de referencia usa un Custom Command de tipo **Starts With** con el trigger `;`, lo que le permite interpretar invocaciones como `;nombre`. Es una estrategia de captura amplia: podría coincidir con otros comandos que usen el mismo prefijo.
+## 2. Arquitectura objetivo: 3 CCs
 
-**Decisión recomendada para la primera versión:** usar `;tag <nombre>` como invocación principal para evitar que un trigger general `;` capture comandos existentes. Ejemplos: `;tag reglas`, `;tag info reglas`, `;tag buscar evento`.
+### CC 1 — Consulta
+- Trigger dedicado para `;tag`.
+- Publicar tags de texto, enlaces, imágenes y embeds guardados.
+- Listar y paginar con `;tag lista [página]`.
+- Búsqueda parcial, sugerencias, categorías, alias e información.
+- No usar un CC global de reacciones para la paginación inicial.
 
-El atajo directo `;reglas` puede añadirse después si se revisan todos los triggers existentes y se confirma que no produce conflictos. No dar por hecho que dos CCs con prefijos coincidentes se ejecutarán de forma segura o exclusiva.
+### CC 2 — Administración
+- Crear, editar y borrar con confirmación explícita.
+- Vista previa antes de guardar.
+- Administración de alias, categorías y roles autorizados.
+- Comprobar permisos dentro del código antes de cualquier escritura.
+- Permitir construir embeds mediante campos y mediante JSON validado.
 
-## 3. Arquitectura propuesta
+### CC 3 — Importación, exportación y diagnóstico
+- Exportar/importar colección de tags en JSON.
+- Validar estructura, nombres duplicados, alias y límites antes de aplicar una importación.
+- Diagnóstico administrativo de configuración y datos.
+- No ejecutar importaciones parcialmente si falla una validación: validar primero y guardar después, en la medida que lo permita la DB de YAGPDB.
 
-### CC A — Router y consulta de tags
-- Trigger propuesto: **Starts With**, texto exacto a configurar en el panel: `;tag`.
-- Responsabilidad: analizar subcomandos, validar argumentos, recuperar tags, presentar ayuda y resultados.
-- Operaciones de consulta: mostrar un tag, listar, buscar e informar sobre un tag.
-- No debe ejecutar operaciones de escritura para usuarios sin autorización.
+La separación es una **meta de diseño, no una garantía de que tres CCs sean suficientes**. Si las limitaciones de plantillas, longitud de entradas o almacenamiento lo exigen, se revisará la arquitectura antes de añadir dependencias entre CCs.
 
-### CC B — Navegación paginada
-- Se implementará solo si las pruebas demuestran que la lista de tags puede superar cómodamente el límite de un único mensaje.
-- Preferencia inicial: paginación con comandos explícitos (por ejemplo, `;tag lista 2`) para reducir dependencias de reacciones y evitar un CC global de reacciones.
-- Las reacciones se podrían añadir en una mejora posterior.
+## 3. JSON de embeds: viabilidad y prueba requerida
 
-### Administración
-Se puede integrar en el mismo router con comprobaciones de permisos, o separar en otro CC si facilita el mantenimiento. Antes de elegir, validar cómo se leerán los roles autorizados en las plantillas actuales de YAGPDB. Los permisos del grupo de CC son una capa adicional; no sustituyen las comprobaciones de autorización dentro del código administrativo.
+El código actual de YAGPDB expone la función de plantilla `jsonToSdict`, que convierte una cadena JSON en un diccionario, y `cembed` admite un diccionario para construir un embed. Esto indica que procesar JSON de embed dentro de un CC es técnicamente plausible; no equivale aún a una prueba ejecutada dentro del servidor.
 
-## 4. Comandos propuestos
+Fuentes verificadas:
+- [Implementación de `jsonToSdict` en YAGPDB](https://github.com/botlabs-gg/yagpdb/blob/master/common/templates/general.go)
+- [Funciones de plantilla, incluida `jsonToSdict` y `cembed`](https://github.com/botlabs-gg/yagpdb/blob/master/common/templates/context.go)
+- [Documentación de embeds en Custom Commands](https://github.com/botlabs-gg/yagpdb-docs-v2/blob/master/content/docs/reference/custom-embeds.md)
+
+### Prototipo controlado pendiente
+1. Crear un CC de prueba con acceso restringido a administradores.
+2. Extraer la cadena JSON sin destruir saltos de línea ni comillas.
+3. Convertirla con `jsonToSdict`.
+4. Construir el embed con `cembed` y enviarlo.
+5. Probar JSON válido, JSON inválido, campos opcionales, imagen, miniatura, autor, pie, campos y límites de Discord.
+6. Comprobar qué ocurre con errores de parseo; no desplegar la entrada JSON libre a usuarios normales hasta tener un manejo de errores seguro.
+
+No debe suponerse que cualquier JSON de un generador de embeds se pueda pegar sin adaptar. Si el generador incluye una envoltura como `content` y `embeds`, habrá que extraer el objeto embed correcto o rechazarlo con una explicación.
+
+## 4. Comandos previstos
 
 - `;tag` — ayuda.
-- `;tag <nombre>` — publicar el contenido guardado.
+- `;tag <nombre>` — publicar contenido guardado.
 - `;tag lista [página]` — listar nombres.
-- `;tag buscar <texto>` — buscar por nombre.
-- `;tag info <nombre>` — mostrar metadatos básicos.
+- `;tag buscar <texto>` — buscar parcialmente y sugerir coincidencias.
+- `;tag info <nombre>` — metadatos básicos.
 - `;tag crear <nombre> ...` — crear un tag.
-- `;tag editar <nombre> ...` — actualizar contenido.
-- `;tag borrar <nombre>` — borrar con confirmación explícita o una segunda palabra de confirmación.
-- `;tag alias <nombre> <alias>` — agregar alias.
-- `;tag permisos` — ayuda para configurar los roles autorizados; no debe permitir que un miembro se conceda permisos a sí mismo.
+- `;tag editar <nombre> ...` — editar, con vista previa.
+- `;tag borrar <nombre> confirmar` — borrar con confirmación explícita.
+- `;tag alias <nombre> <alias>` — gestionar alias.
+- `;tag categoria ...` — gestionar categorías.
+- `;tag permisos` — ayuda/gestión de roles autorizados.
+- `;tag importar` / `;tag exportar` — flujo de importación/exportación JSON para administradores.
 
-Los comandos de administración deberán aceptar contenido largo de forma segura. Antes de fijar la sintaxis final de creación/edición, probar el análisis de argumentos y decidir cómo representar comillas, texto multilínea, URLs y campos de embed sin ambigüedades.
+La sintaxis exacta de comandos de administración se cerrará tras probar el análisis de argumentos y cómo introducir JSON multilínea. No asumir que un mensaje de Discord puede transportar cualquier JSON de tamaño arbitrario.
 
 ## 5. Modelo de datos propuesto
 
-Usar claves con un prefijo propio para evitar colisiones con otros CCs. Por ejemplo:
+Claves con prefijo propio:
 - `pixeltags_v1:<nombre-normalizado>` — objeto del tag.
 - `pixeltags_v1:alias:<alias-normalizado>` — referencia al nombre canónico.
-- `pixeltags_v1:config` — configuración administrativa si se decide guardar roles autorizados en DB.
+- `pixeltags_v1:config` — roles autorizados y configuración.
+- `pixeltags_v1:category:<nombre>` — opcional, si las categorías necesitan índices separados.
 
-Campos sugeridos para un tag:
-- `name`: nombre canónico.
-- `aliases`: lista de alias normalizados.
-- `type`: `text` o `embed`.
-- `content`: texto principal.
-- `url`: enlace opcional.
-- `image`: URL de imagen opcional.
-- `embedTitle`, `embedDescription`, `embedColor`: campos opcionales.
-- `createdBy`, `updatedBy`: IDs de usuario.
-- `createdAt`, `updatedAt`: fechas.
+Campos sugeridos:
+- `name`, `aliases`, `category`, `type`.
+- `content` para texto; `embedJSON` o un objeto validado para embeds.
+- `createdBy`, `updatedBy`, `createdAt`, `updatedAt`.
 
-Validar límites de longitud de cada campo y el tamaño total del valor antes de guardar. La documentación local indica un máximo de 100 kB por valor de DB, pero los límites de mensajes y embeds de Discord son independientes y más restrictivos en varios campos.
+La documentación local indica un máximo de 100 kB por valor de DB. Los límites de mensajes y embeds de Discord son independientes y más restrictivos en varios campos.
 
 ## 6. Seguridad y validaciones
 
-- Autorizar las operaciones de escritura solo a administradores o a IDs de roles configurados.
-- Comprobar el permiso antes de cualquier escritura o borrado.
-- Normalizar nombres y alias (minúsculas, longitud acotada y caracteres permitidos).
-- Evitar sobrescribir un tag existente sin una operación explícita de edición.
-- Impedir que un alias ya ocupado apunte a dos tags.
-- Verificar que las imágenes sean URLs HTTP/HTTPS válidas; no asumir que toda URL es una imagen directa.
-- Desactivar menciones accidentales en contenido generado por usuarios cuando sea posible.
-- Evitar interpolar texto sin validar en patrones Regex o consultas de DB.
+- Autorizar escritura/borrado solo a administradores o IDs de roles configurados.
+- Comprobar autorización en cada operación de administración.
+- Normalizar nombres y alias; impedir duplicados y colisiones.
+- No sobrescribir un tag existente con la operación de crear.
+- Validar JSON y URLs antes de guardar.
+- Proteger contra menciones accidentales (`@everyone`, `@here` y roles/usuarios).
+- Limitar tamaño total, descripción, título y cantidad de campos a límites de Discord.
+- Evitar interpolar texto sin validar en Regex o claves de DB.
 - No guardar tokens ni secretos.
-- Usar confirmación explícita para borrar y mantener mensajes de error claros.
+- Para importar JSON, validar la colección completa antes de escribir.
+- Sin papelera ni estadísticas en v1.
 
-## 7. Compatibilidad comprobada y pendientes
+## 7. Compatibilidad documentada y pendientes
 
-### Confirmado por la documentación local consultada
-- YAGPDB ofrece Custom Commands con varios tipos de trigger, incluido Starts With y Regex.
-- La DB de CC admite almacenamiento persistente y valores estructurados.
-- Las plantillas admiten creación de embeds.
-- La documentación local describe límites de tamaño de valores de DB y las restricciones de roles/canales de grupos de CC.
-- El sistema de referencia usa un CC principal, datos persistentes, embeds y un CC de reacción para paginación.
+### Confirmado en la documentación/código consultado
+- Hay triggers de CC como Starts With y Regex.
+- La DB de CC permite almacenamiento persistente y valores estructurados.
+- La documentación de YAGPDB muestra `cembed` en plantillas.
+- El código de YAGPDB expone `jsonToSdict`, que hace un `json.Unmarshal` a un diccionario.
+- La DB local documentada tiene máximo de 100 kB por valor.
 
-### Pendiente antes de escribir código instalable
-1. Revisar los CCs ya instalados en PIXELITO BLOX y sus triggers para prevenir conflictos con `;`.
-2. Verificar la forma más fiable de consultar roles configurables en el entorno actual de YAGPDB.
-3. Probar la sintaxis de almacenamiento/lectura de objetos y las funciones de plantillas necesarias.
-4. Definir límites de contenido compatibles con Discord y el esquema final de creación/edición.
-5. Probar en un servidor o canal controlado: crear, consultar, editar, borrar, alias duplicado, rol no autorizado, URL inválida, contenido largo y paginación.
+### Pendiente de prueba real
+1. Auditar los triggers y CCs existentes en PIXELITO BLOX.
+2. Verificar extracción de JSON multilínea sin pérdida de caracteres.
+3. Probar parseo de JSON y conversión con `cembed`.
+4. Confirmar consulta de roles configurables y permisos efectivos.
+5. Probar errores de parseo, contenido excesivo, alias/categorías duplicados e importación inválida.
+6. Confirmar el conteo real de CCs y no exceder límites de ejecución por mensaje.
 
 ## 8. Fuentes y atribución
 
-- Documentación local de Custom Commands: [../../../docs/custom-commands/commands.md](../../../docs/custom-commands/commands.md)
-- Documentación local de DB: [../../../docs/custom-commands/database.md](../../../docs/custom-commands/database.md)
-- Código de referencia: https://github.com/BlackWolfWoof/yagpdb-cc/tree/master/Snippets
-- Trigger/CC principal de referencia: https://github.com/BlackWolfWoof/yagpdb-cc/blob/master/Snippets/snippet.yag
-- Paginación de referencia: https://github.com/BlackWolfWoof/yagpdb-cc/blob/master/Snippets/pagination.yag
-- El repositorio de referencia indica licencia MIT en su archivo LICENSE. Si se reutiliza o adapta sustancialmente su código, conservar el aviso de copyright y la licencia. Este documento es un diseño propio, no una copia del código.
+- [Documentación local de Custom Commands](../../../docs/custom-commands/commands.md)
+- [Documentación local de DB](../../../docs/custom-commands/database.md)
+- [Implementación de jsonToSdict](https://github.com/botlabs-gg/yagpdb/blob/master/common/templates/general.go)
+- [Funciones de plantillas YAGPDB](https://github.com/botlabs-gg/yagpdb/blob/master/common/templates/context.go)
+- [Documentación de embeds personalizados](https://github.com/botlabs-gg/yagpdb-docs-v2/blob/master/content/docs/reference/custom-embeds.md)
+- [Código de referencia Snippets](https://github.com/BlackWolfWoof/yagpdb-cc/tree/master/Snippets)
+
+El repositorio de referencia indica licencia MIT. Si se reutiliza o adapta sustancialmente su código, conservar los avisos y la licencia. Este diseño no copia su implementación.
