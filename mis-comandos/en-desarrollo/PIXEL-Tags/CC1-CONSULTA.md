@@ -74,7 +74,7 @@ Copia todo el bloque en la respuesta del Custom Command:
             {{- range $nested := cslice "author" "footer" "image" "thumbnail" -}}
               {{- if $parsed.HasKey $nested -}}
                 {{- $value := $parsed.Get $nested -}}
-                {{- if eq (kindOf $value) "map" -}}
+                {{- if eq (kindOf $value true) "map" -}}
                   {{- $parsed.Set $nested (sdict $value) -}}
                 {{- end -}}
               {{- end -}}
