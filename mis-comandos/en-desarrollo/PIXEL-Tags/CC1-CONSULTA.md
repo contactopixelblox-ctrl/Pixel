@@ -70,7 +70,7 @@ Copia todo el bloque en la respuesta del Custom Command:
             {{- sendMessage nil "⚠️ Este embed está vacío o tiene datos incompletos." -}}
           {{- else -}}
             {{- $parsed := jsonToSdict $body -}}
-            {{- /* Normalize nested objects to SDict and fields to a slice of SDict. */ -}}
+            {{- /* Convert the JSON-decoded nested maps/slices into YAGPDB template types. */ -}}
             {{- range $nested := cslice "author" "footer" "image" "thumbnail" -}}
               {{- if $parsed.HasKey $nested -}}
                 {{- $value := $parsed.Get $nested -}}
@@ -87,10 +87,6 @@ Copia todo el bloque en la respuesta del Custom Command:
               {{- end -}}
               {{- $parsed.Set "fields" $fields -}}
             {{- end -}}
-            {{- sendMessage nil (cembed $parsed) -}}
-          {{- end -}}
-        {{- else -}}
-            {{- $parsed := jsonToSdict $body -}}
             {{- sendMessage nil (cembed $parsed) -}}
           {{- end -}}
         {{- else -}}
