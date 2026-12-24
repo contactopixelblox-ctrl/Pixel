@@ -56,9 +56,12 @@
 | E3-07 | Consultar un tag `embed-json` válido desde CC1 | Publica el embed con `cembed`; pendiente de prueba real |
 | E3-08 | JSON con `author`, `footer`, `image` y `thumbnail` anidados | CC1 normaliza los objetos anidados antes de llamar a `cembed`; comprobar en runtime |
 | E3-09 | JSON con `fields` como arreglo de objetos | CC1 transforma cada elemento en `sdict` y conserva `inline`; comprobar en runtime |
-| E3-10 | JSON con tipos incorrectos en campos anidados | Registrar el error; no se considera validado hasta implementar validación de tipos |
+| E3-10 | `author`, `footer`, `image` o `thumbnail` como texto/número en vez de objeto | CC3 rechaza la estructura antes de guardar |
+| E3-11 | `fields` como texto u objeto en vez de lista | CC3 rechaza la estructura antes de guardar |
+| E3-12 | `fields` con más de 25 elementos | CC3 rechaza la estructura antes de guardar |
+| E3-13 | Un elemento de `fields` sin `name`/`value` o con valores no textuales | CC3 rechaza la estructura antes de guardar |
 
-**Advertencia:** CC3 guarda JSON y CC1 contiene una normalización estática de objetos anidados y `fields` antes de `cembed`, pero ninguno se ha probado en un servidor real. `jsonToSdict` devuelve error con JSON inválido y no se ha confirmado una forma de capturarlo dentro del template; no probar JSON inválido en producción. El trigger de CC3 es `tag-admin-embed`, separado de `tag-admin`.
+**Advertencia:** CC3 valida tipos básicos de objetos anidados y `fields` antes de guardar; CC1 normaliza esos objetos antes de `cembed`. Ambos cambios siguen pendientes de prueba en un servidor real. `jsonToSdict` devuelve error con JSON inválido y no se ha confirmado una forma de capturarlo dentro del template; no probar JSON inválido en producción. El trigger de CC3 es `tag-admin-embed`, separado de `tag-admin`.
 
 ## Integridad y límites
 
