@@ -18,7 +18,7 @@ El flujo esperado es: CC3 recibe y parsea JSON válido, guarda el texto original
 
 ## Código de CC3 — crear tag embed
 
-Este bloque es un **prototipo de validación y almacenamiento**, no el publicador final. Añade un comando nuevo con trigger `tag-admin-embed` para evitar colisionar con CC2. Para usarlo, el formato se mantiene como `<activador>tag-admin-embed <nombre> <JSON>`.
+Este bloque es un **prototipo de validación y almacenamiento**. Añade un comando nuevo con trigger `tag-admin-embed` para evitar colisionar con CC2. Tras guardarlo, CC1 intenta publicar el embed mediante `<activador>tag <nombre>`. Todo sigue pendiente de prueba real.
 
 ```go
 {{- $prefix := .ServerPrefix -}}
@@ -51,7 +51,7 @@ Este bloque es un **prototipo de validación y almacenamiento**, no el publicado
       {{- sendMessage nil "⚠️ No encontré campos típicos de embed. Revisa el JSON." -}}
     {{- else -}}
       {{- dbSet 0 $key (sdict "name" $name "type" "embed-json" "content" $raw) -}}
-      {{- sendMessage nil (print "✅ Se guardó el JSON del tag `" $name "`. La publicación del embed se habilitará tras validar el conversor.") -}}
+      {{- sendMessage nil (print "✅ Se guardó el tag embed `" $name "`. Pruébalo con `" $prefix "tag " $name "` en el canal de pruebas.") -}}
     {{- end -}}
   {{- end -}}
 {{- end -}}
