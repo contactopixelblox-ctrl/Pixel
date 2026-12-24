@@ -41,6 +41,7 @@
 | C2-11 | Borrar sin escribir `confirmar` | No borra; explica la confirmación requerida |
 | C2-12 | Borrar con confirmación explícita un tag de prueba | Elimina el tag y confirma |
 | C2-13 | Consultar el tag borrado desde CC1 | Mensaje de tag no encontrado |
+| C2-14 | Intentar editar desde CC2 un tag de tipo `embed-json` | Rechaza la edición y conserva el embed sin cambios |
 
 ## CC3 — Embeds JSON (prototipo; solo servidor de pruebas)
 
@@ -60,7 +61,7 @@
 
 - [ ] Confirmar que CC1 y CC2 usan la misma clave `pixeltags_v1:tag:<nombre>` y el mismo usuario DB global `0`.
 - [ ] Confirmar que editar un tag de texto no afecta otros tags.
-- [ ] No probar la edición sobre registros de tipo embed, imagen u otro formato: CC2 reescribe el registro como tipo texto.
+- [ ] Verificar que CC2 rechaza la edición de registros que no sean `text`; probarlo con un embed de prueba y confirmar que sigue publicándose.
 - [ ] Revisar los logs del editor de YAGPDB si cualquier CC devuelve error de plantilla.
 - [ ] Registrar aquí fecha, responsable y resultado real de cada prueba antes de marcarla como superada.
 
