@@ -2,6 +2,7 @@
 
 Diseño de un sistema de tags/snippets para YAGPDB adaptado a PIXELITO BLOX.
 
-- [Diseño técnico y verificación de compatibilidad](DISEÑO.md)
+- [Diseño técnico y arquitectura prevista de 3 CCs](DISEÑO.md)
+- [Prototipo experimental para comprobar JSON de embeds](PROTOTIPO-JSON-EMBED.md)
 
-**Estado:** diseño en revisión. Aún no contiene código listo para pegar en YAGPDB. La implementación comienza después de revisar los triggers existentes y confirmar las validaciones.
+**Estado:** en desarrollo. El prototipo de JSON es candidato de prueba, no código validado en servidor. No instalarlo en producción hasta completar las pruebas descritas.
