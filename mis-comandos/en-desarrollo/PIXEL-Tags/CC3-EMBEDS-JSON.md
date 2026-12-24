@@ -1,10 +1,10 @@
 # PIXEL Tags v1 — CC3 Embeds JSON (prototipo de implementación)
 
-- **Estado:** diseño y código preliminar; no probado en el runtime de YAGPDB.
+- **Estado:** prototipo de almacenamiento; CC1 ya incluye conversión/publicación de registros `embed-json`, pero aún no probado en el runtime de YAGPDB.
 - **Trigger Type:** Command
 - **Trigger:** `tag-admin` (extensión del CC2 existente; no crear un segundo CC con el mismo trigger).
 - **Comando propuesto:** `<activador>tag-admin embed <nombre> <JSON>`
-- **Alcance inicial:** crear un tag de tipo `embed` desde JSON con campos comunes: `title`, `description`, `url`, `color`, `image`, `thumbnail`, `author`, `footer` y `fields`.
+- **Alcance inicial:** crear un tag de tipo `embed-json` desde JSON de embed de Discord con campos comunes: `title`, `description`, `url`, `color`, `image`, `thumbnail`, `author`, `footer` y `fields`. CC1 lo transforma al consultarlo.
 - **Importante:** esta versión es experimental. No pegar en producción hasta probar parsing, conversión de campos anidados y publicación en un servidor de pruebas.
 
 ## Decisión técnica
@@ -40,7 +40,7 @@ Este bloque es un **prototipo de validación y almacenamiento**, no el publicado
   {{- else if not (hasPrefix "{" (trimSpace $raw)) -}}
     {{- sendMessage nil "⚠️ El JSON debe comenzar con un objeto `{ ... }`." -}}
   {{- else -}}
-    {{- /* jsonToSdict valida y parsea; los errores de parseo todavía requieren prueba para confirmar cómo los muestra el runtime. */ -}}
+    {{- /* JSON inválido devuelve error de plantilla; no hay captura local tipo try/catch confirmada. */ -}}
     {{- $parsed := jsonToSdict $raw -}}
     {{- if not (or ($parsed.HasKey "title") ($parsed.HasKey "description") ($parsed.HasKey "image") ($parsed.HasKey "thumbnail") ($parsed.HasKey "fields")) -}}
       {{- sendMessage nil "⚠️ No encontré campos típicos de embed. Revisa el JSON." -}}
@@ -73,15 +73,15 @@ Usa una URL de imagen real al probar. El ejemplo no demuestra que el enlace exis
 ## Limitaciones conocidas
 
 1. `jsonToSdict` puede detener la ejecución ante JSON mal formado; el comportamiento exacto y la forma de capturar el error deben probarse antes de uso real.
-2. El bloque guarda el JSON original; todavía no lo transforma en un objeto `cembed` publicable.
-3. CC1 todavía solo publica tags `text`; no publiques tags `embed-json` hasta añadir el conversor.
+2. CC3 guarda el JSON original; CC1 lo convierte a `cembed` al consultarlo.
+3. La conversión de CC1 está implementada estáticamente, pero no está probada en YAGPDB real.
 4. La extracción del JSON depende de `.Message.Content` y de la expresión regular del trigger; hay que comprobar cómo se comporta con activadores personalizados, JSON multilínea y nombres válidos.
 5. La validación de campos es preliminar; falta validar tipos, longitud de título/descripción/campos, URLs y el límite de campos de Discord.
 6. No está probado en un servidor YAGPDB real.
 
-## Próximo paso técnico
+## Siguiente paso técnico
 
-Implementar y probar un conversor seguro que transforme el objeto parseado a `cembed`, normalizando explícitamente cada campo y los arrays anidados (`fields`, `author`, `footer`, `image`, `thumbnail`). Después se integra con CC1 y con edición/borrado de CC2 sin convertir registros de otros tipos a texto.
+Probar en un servidor privado: JSON válido sencillo, JSON con `fields`, URLs y colores; después probar JSON inválido para registrar el comportamiento exacto del runtime. CC2 debe seguir limitado a tags de texto: editar un embed con CC2 lo convertiría a tipo texto, por lo que no debe usarse sobre registros `embed-json` hasta añadir edición por tipo.
 
 ## Fuentes oficiales
 
