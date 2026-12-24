@@ -66,6 +66,7 @@
 - [ ] Confirmar que editar un tag de texto no afecta otros tags.
 - [ ] Verificar que CC2 rechaza la edición de registros que no sean `text`; probarlo con un embed de prueba y confirmar que sigue publicándose.
 - [ ] Revisar los logs del editor de YAGPDB si cualquier CC devuelve error de plantilla.
+- [ ] Releer el bloque completo de CC1 después de cada edición: confirmar que cada `if/else` está balanceado y que la rama `embed-json` no contiene lógica duplicada.
 - [ ] Registrar aquí fecha, responsable y resultado real de cada prueba antes de marcarla como superada.
 
 ## Criterio para declarar v1 lista
