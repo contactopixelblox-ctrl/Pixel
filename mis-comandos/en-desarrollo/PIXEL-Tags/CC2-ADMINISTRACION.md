@@ -50,17 +50,19 @@
       {{- $body := joinStr " " (slice $args 2) -}}
       {{- if or (gt (len $name) 64) (reFind `[^a-z0-9_-]` $name) -}}
         {{- sendMessage nil "⚠️ Nombre no válido. Usa letras sin tildes, números, guion o guion bajo; máximo 64 caracteres." -}}
-      {{- else -}}
-        {{- $existing := dbGet 0 $key -}}
-      {{- if not $existing -}}
-        {{- sendMessage nil (print "❌ No existe el tag `" $name "`. Créalo primero.") -}}
-      {{- else if ne ($existing.Value.Get "type") "text" -}}
-        {{- sendMessage nil "⛔ Este comando solo edita tags de texto. No se modificó el registro de otro tipo." -}}
+      {{- else if eq (trimSpace $body) "" -}}
+        {{- sendMessage nil "⚠️ El texto no puede estar vacío." -}}
       {{- else if gt (len $body) 1800 -}}
         {{- sendMessage nil "⚠️ El texto supera 1800 caracteres. Reduce su longitud para evitar fallos al publicarlo." -}}
       {{- else -}}
-        {{- dbSet 0 $key (sdict "name" $name "type" "text" "content" $body) -}}
-        {{- sendMessage nil (print "✅ Tag `" $name "` actualizado.") -}}
+        {{- $existing := dbGet 0 $key -}}
+        {{- if not $existing -}}
+          {{- sendMessage nil (print "❌ No existe el tag `" $name "`. Créalo primero.") -}}
+        {{- else if ne ($existing.Value.Get "type") "text" -}}
+          {{- sendMessage nil "⛔ Este comando solo edita tags de texto. No se modificó el registro de otro tipo." -}}
+        {{- else -}}
+          {{- dbSet 0 $key (sdict "name" $name "type" "text" "content" $body) -}}
+          {{- sendMessage nil (print "✅ Tag `" $name "` actualizado.") -}}
         {{- end -}}
       {{- end -}}
     {{- end -}}
