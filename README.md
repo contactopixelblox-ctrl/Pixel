@@ -22,3 +22,6 @@ Repositorio para organizar documentación de YAGPDB y desarrollar Custom Command
 
 ## Atribución
 Parte de la documentación de Custom Commands se adapta o copia del proyecto [botlabs-gg/yagpdb-docs-v2](https://github.com/botlabs-gg/yagpdb-docs-v2), bajo CC BY-SA 4.0. Consulta [docs/LICENSES.md](docs/LICENSES.md).
+
+## Biblioteca interactiva
+- [PIXEL Library — Biblioteca de Custom Commands](biblioteca/): catálogo interactivo con búsqueda, filtros, fichas y guía de instalación.
