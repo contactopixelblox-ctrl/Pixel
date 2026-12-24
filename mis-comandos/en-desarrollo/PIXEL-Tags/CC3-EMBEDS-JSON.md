@@ -80,7 +80,7 @@ Usa una URL de imagen real al probar. El ejemplo no demuestra que el enlace exis
 1. `jsonToSdict` devuelve error ante JSON mal formado; no hay un `try/catch` confirmado en las funciones de plantillas. No uses JSON inválido en producción.
 2. CC3 guarda el JSON original; CC1 lo convierte a `cembed` al consultarlo. La integración solo está revisada estáticamente.
 3. La conversión de CC1 está implementada estáticamente, pero no está probada en YAGPDB real.
-4. La extracción del JSON depende de `.Message.Content` y de la expresión regular del trigger; hay que comprobar cómo se comporta con activadores personalizados, JSON multilínea y nombres válidos.
+4. La expresión regular de extracción se corrigió para usar el escape de Go-template/regexp esperado (`\\s` y `\\S` dentro de la cadena del template). Aun así, debe verificarse con el activador real, JSON multilínea y nombres válidos; no se ha ejecutado en YAGPDB.
 5. La validación de campos es preliminar; falta validar tipos, longitud de título/descripción/campos, URLs y el límite de campos de Discord.
 6. No está probado en un servidor YAGPDB real.
 
