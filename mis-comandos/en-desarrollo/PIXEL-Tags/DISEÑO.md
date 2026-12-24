@@ -101,7 +101,7 @@ Validar límites de longitud de cada campo y el tamaño total del valor antes de
 
 ## 8. Fuentes y atribución
 
-- Documentación local de Custom Commands: [../..../../docs/custom-commands/commands.md](../../../docs/custom-commands/commands.md)
+- Documentación local de Custom Commands: [../../../docs/custom-commands/commands.md](../../../docs/custom-commands/commands.md)
 - Documentación local de DB: [../../../docs/custom-commands/database.md](../../../docs/custom-commands/database.md)
 - Código de referencia: https://github.com/BlackWolfWoof/yagpdb-cc/tree/master/Snippets
 - Trigger/CC principal de referencia: https://github.com/BlackWolfWoof/yagpdb-cc/blob/master/Snippets/snippet.yag
