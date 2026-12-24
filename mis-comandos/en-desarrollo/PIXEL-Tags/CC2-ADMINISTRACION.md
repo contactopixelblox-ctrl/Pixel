@@ -36,7 +36,7 @@
       {{- else if gt (len $body) 1800 -}}
         {{- sendMessage nil "⚠️ El texto supera 1800 caracteres. Reduce su longitud para evitar fallos al publicarlo." -}}
       {{- else -}}
-        {{- dbSet 0 $key (sdict "name" $name "type" "text" "content" $body "created_by" (str .User.ID) "updated_by" (str .User.ID)) -}}
+        {{- dbSet 0 $key (sdict "name" $name "type" "text" "content" $body) -}}
         {{- sendMessage nil (print "✅ Tag `" $name "` creado.") -}}
       {{- end -}}
     {{- end -}}
@@ -54,7 +54,7 @@
       {{- else if gt (len $body) 1800 -}}
         {{- sendMessage nil "⚠️ El texto supera 1800 caracteres. Reduce su longitud para evitar fallos al publicarlo." -}}
       {{- else -}}
-        {{- dbSet 0 $key (sdict "name" $name "type" "text" "content" $body "updated_by" (str .User.ID)) -}}
+        {{- dbSet 0 $key (sdict "name" $name "type" "text" "content" $body) -}}
         {{- sendMessage nil (print "✅ Tag `" $name "` actualizado.") -}}
       {{- end -}}
     {{- end -}}
