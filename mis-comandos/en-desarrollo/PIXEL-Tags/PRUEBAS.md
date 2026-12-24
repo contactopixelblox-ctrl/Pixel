@@ -33,6 +33,7 @@
 | C2-03 | Crear `bienvenida` con texto | Se guarda y confirma la creación |
 | C2-04 | Intentar crear `bienvenida` otra vez | Advierte que ya existe; no sobrescribe |
 | C2-05 | Intentar crear un nombre con espacios, tildes o símbolos | Rechaza el nombre |
+| C2-05b | Intentar editar un tag usando un nombre inválido | Rechaza el nombre sin ejecutar la consulta/edición de DB |
 | C2-06 | Crear un tag sin texto suficiente | Muestra uso correcto |
 | C2-07 | Crear o editar texto superior a 1800 caracteres | Rechaza el contenido largo |
 | C2-08 | Ver un tag existente | Muestra vista previa |
