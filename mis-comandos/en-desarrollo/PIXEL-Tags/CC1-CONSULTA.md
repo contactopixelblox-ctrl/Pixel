@@ -3,7 +3,7 @@
 - **Estado:** En desarrollo; revisión estática realizada, aún no probado en un servidor YAGPDB.
 - **Trigger de YAGPDB:** Command
 - **Nombre del trigger:** `tag`
-- **Invocación prevista:** `;tag` (solo si `;` es el activador real del servidor).
+- **Invocación prevista:** `<activador> tag` (usa el activador configurado en YAGPDB).
 - **Objetivo:** ayuda, listar tags y publicar un tag de texto ya guardado.
 - **Permisos necesarios:** acceso de miembros al comando; restringe el CC a los canales donde se pueda usar.
 - **Variables o claves de DB utilizadas:** usuario DB global `0`; claves `pixeltags_v1:tag:<nombre-normalizado>`.
@@ -16,11 +16,12 @@
 Copia todo el bloque en la respuesta del Custom Command:
 
 ```go
+{{- $prefix := .ServerPrefix -}}
 {{- $args := .CmdArgs -}}
 {{- if eq (len $args) 0 -}}
 {{- sendMessage nil (cembed
     "title" "🏷️ PIXEL Tags"
-    "description" "Usa \u0060;tag lista\u0060 para ver los tags disponibles o \u0060;tag <nombre>\u0060 para publicar uno."
+    "description" (print "Usa `" $prefix "tag lista` para ver los tags disponibles o `" $prefix "tag <nombre>` para publicar uno.")
     "color" 5793266
     "footer" (sdict "text" "PIXELITO BLOX · PIXEL Tags v1")
 ) -}}
@@ -52,7 +53,7 @@ Copia todo el bloque en la respuesta del Custom Command:
     {{- else -}}
       {{- $entry := dbGet 0 (print "pixeltags_v1:tag:" $name) -}}
       {{- if not $entry -}}
-        {{- sendMessage nil (print "❌ No existe el tag `" $name "`. Usa `;tag lista` para ver los disponibles.") -}}
+        {{- sendMessage nil (print (print "❌ No existe el tag `" $name "`. Usa `" $prefix "tag lista` para ver los disponibles.")) -}}
       {{- else -}}
         {{- $record := $entry.Value -}}
         {{- $type := $record.Get "type" -}}
@@ -78,9 +79,9 @@ Copia todo el bloque en la respuesta del Custom Command:
 2. Crea un CC nuevo en un grupo de pruebas.
 3. En **Trigger Type**, selecciona **Command**.
 4. En **Trigger**, escribe solo `tag` (no escribas ` ;tag` ni el prefijo).
-5. Antes de guardar, confirma en el panel que el activador del servidor es `;`. Si es otro, la invocación será ese activador seguido de `tag`.
+5. Usa el activador configurado en tu servidor; el código toma el valor dinámicamente de `.ServerPrefix`.
 6. Pega el código completo y guarda.
-7. Ejecuta `;tag` y `;tag lista` en un canal de pruebas. Como todavía no existe CC de administración, la lista debería indicar que no hay tags.
+7. Ejecuta `<activador>tag` y `<activador>tag lista` en un canal de pruebas (reemplaza `<activador>` por el configurado en tu servidor). Como todavía no existe CC de administración, la lista debería indicar que no hay tags.
 
 ## Esquema de datos que este CC espera
 
