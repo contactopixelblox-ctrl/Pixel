@@ -43,7 +43,7 @@ Copia todo el bloque en la respuesta del Custom Command:
       {{- if eq $out "" -}}
         {{- sendMessage nil "🏷️ No encontré tags válidos en el índice." -}}
       {{- else -}}
-        {{- sendMessage nil (print "**🏷️ Tags disponibles**\n" $out "\nUsa `;tag <nombre>` para publicar uno. (Máximo 15 en esta primera versión.)") -}}
+        {{- sendMessage nil (print "**🏷️ Tags disponibles**\n" $out "\nUsa `" $prefix "tag <nombre>` para publicar uno. (Máximo 15 en esta primera versión.)") -}}
       {{- end -}}
     {{- end -}}
   {{- else -}}
@@ -53,7 +53,7 @@ Copia todo el bloque en la respuesta del Custom Command:
     {{- else -}}
       {{- $entry := dbGet 0 (print "pixeltags_v1:tag:" $name) -}}
       {{- if not $entry -}}
-        {{- sendMessage nil (print (print "❌ No existe el tag `" $name "`. Usa `" $prefix "tag lista` para ver los disponibles.")) -}}
+        {{- sendMessage nil (print "❌ No existe el tag `" $name "`. Usa `" $prefix "tag lista` para ver los disponibles.") -}}
       {{- else -}}
         {{- $record := $entry.Value -}}
         {{- $type := $record.Get "type" -}}
