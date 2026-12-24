@@ -1,6 +1,6 @@
 # PIXEL Tags v1 — Diseño técnico
 
-- **Estado:** diseño revisado; falta probar un prototipo en YAGPDB antes del código instalable.
+- **Estado:** diseño revisado; CC1 de consulta de texto creado como prototipo y revisado estáticamente. Aún no probado en un servidor YAGPDB; faltan CC2/CC3 y pruebas de integración.
 - **Proyecto:** PIXELITO BLOX
 - **Prefijo elegido:** `;tag` (invocación explícita para evitar capturar todo `;...`).
 - **Contenido:** texto, enlaces, imágenes y embeds; JSON de embed como modo de entrada.
