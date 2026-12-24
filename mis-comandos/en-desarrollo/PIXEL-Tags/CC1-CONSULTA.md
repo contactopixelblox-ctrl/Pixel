@@ -4,12 +4,12 @@
 - **Trigger de YAGPDB:** Command
 - **Nombre del trigger:** `tag`
 - **Invocación prevista:** `<activador> tag` (usa el activador configurado en YAGPDB).
-- **Objetivo:** ayuda, listar tags y publicar un tag de texto ya guardado.
+- **Objetivo:** ayuda, listar tags y publicar tags guardados de tipo `text` y `embed-json` (estos últimos solo si fueron creados con JSON válido por CC3).
 - **Permisos necesarios:** acceso de miembros al comando; restringe el CC a los canales donde se pueda usar.
 - **Variables o claves de DB utilizadas:** usuario DB global `0`; claves `pixeltags_v1:tag:<nombre-normalizado>`.
 - **Dependencias:** requiere que exista un tag con valor estructurado `sdict "name" <nombre> "type" "text" "content" <texto>`. El CC de administración que guardará los tags se implementará después.
 
-> **Alcance deliberado del primer paso:** solo consulta de tags de texto. No anuncia soporte para embeds JSON, imágenes, alias, permisos configurables, importación ni exportación hasta implementar y verificar esas partes.
+> **Alcance actual del prototipo:** publica tags de tipo `text` y convierte tags `embed-json` guardados por CC3 mediante `jsonToSdict` + `cembed`. Imágenes como adjuntos, alias, permisos configurables e importación/exportación siguen pendientes. Requiere prueba real en YAGPDB.
 
 ## Código completo
 
@@ -64,8 +64,16 @@ Copia todo el bloque en la respuesta del Custom Command:
           {{- else -}}
             {{- sendMessage nil "⚠️ Este tag está vacío o tiene datos incompletos." -}}
           {{- end -}}
+        {{- else if eq $type "embed-json" -}}
+          {{- $body := $record.Get "content" -}}
+          {{- if not $body -}}
+            {{- sendMessage nil "⚠️ Este embed está vacío o tiene datos incompletos." -}}
+          {{- else -}}
+            {{- $parsed := jsonToSdict $body -}}
+            {{- sendMessage nil (cembed $parsed) -}}
+          {{- end -}}
         {{- else -}}
-          {{- sendMessage nil "⚠️ Este prototipo solo publica tags de tipo texto. Los demás tipos se habilitarán tras verificarlos." -}}
+          {{- sendMessage nil "⚠️ Este tipo de tag todavía no está soportado." -}}
         {{- end -}}
       {{- end -}}
     {{- end -}}
