@@ -42,7 +42,7 @@
 | C2-12 | Borrar con confirmación explícita un tag de prueba | Elimina el tag y confirma |
 | C2-13 | Consultar el tag borrado desde CC1 | Mensaje de tag no encontrado |
 
-## CC3 — Embeds JSON (prototipo; no instalar aún)
+## CC3 — Embeds JSON (prototipo; solo servidor de pruebas)
 
 | Prueba | Acción | Resultado esperado |
 |---|---|---|
@@ -52,9 +52,9 @@
 | E3-04 | Probar JSON válido con title y description | Guarda el JSON original como tipo `embed-json` |
 | E3-05 | Probar JSON mal formado en canal de pruebas | Registrar el error exacto; todavía no se garantiza respuesta controlada |
 | E3-06 | Probar JSON multilínea con activador personalizado | La extracción conserva el JSON completo |
-| E3-07 | Consultar un tag `embed-json` desde CC1 | CC1 aún no debe publicarlo; integración pendiente |
+| E3-07 | Consultar un tag `embed-json` válido desde CC1 | Publica el embed con `cembed`; pendiente de prueba real |
 
-**Advertencia:** CC3 es únicamente un prototipo de almacenamiento. No se considera terminado hasta que JSON inválido tenga un manejo de error seguro y CC1 pueda convertir los campos anidados a un embed publicable.
+**Advertencia:** CC3 guarda JSON y CC1 contiene el conversor estático a `cembed`, pero ninguno se ha probado en un servidor real. `jsonToSdict` devuelve error con JSON inválido y no se ha confirmado una forma de capturarlo dentro del template; no probar JSON inválido en producción. El trigger de CC3 es `tag-admin-embed`, separado de `tag-admin`.
 
 ## Integridad y límites
 
