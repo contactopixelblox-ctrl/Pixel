@@ -23,8 +23,7 @@ Este bloque es un **prototipo de validación y almacenamiento**. Añade un coman
 ```go
 {{- $prefix := .ServerPrefix -}}
 {{- $args := .CmdArgs -}}
-{{- $perms := .Guild.GetMemberPermissions .Channel.ID .Member.User.ID .Member.Roles -}}
-{{- if eq (bitwiseAnd $perms .Permissions.Administrator) 0 -}}
+{{- if not (hasPermissions .Permissions.Administrator) -}}
   {{- sendMessage nil "⛔ Solo administradores pueden gestionar los tags." -}}
 {{- else if lt (len $args) 2 -}}
   {{- sendMessage nil (cembed
