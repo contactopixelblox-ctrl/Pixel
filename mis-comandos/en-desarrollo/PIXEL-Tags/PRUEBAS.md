@@ -32,12 +32,14 @@
 | C2-01 | Ejecutar `tag-admin` como administrador | Embed de ayuda con el activador real |
 | C2-02 | Ejecutar `tag-admin` con una cuenta sin permiso Administrador | Acceso denegado |
 | C2-03 | Crear `bienvenida` con texto | Se guarda y confirma la creación |
+| C2-03b | Crear un tag con texto vacío/espacios | Rechaza el contenido vacío |
 | C2-04 | Intentar crear `bienvenida` otra vez | Advierte que ya existe; no sobrescribe |
 | C2-05 | Intentar crear un nombre con espacios, tildes o símbolos | Rechaza el nombre |
 | C2-05b | Intentar editar un tag usando un nombre inválido | Rechaza el nombre sin ejecutar la consulta/edición de DB |
 | C2-06 | Crear un tag sin texto suficiente | Muestra uso correcto |
 | C2-07 | Crear o editar texto superior a 1800 caracteres | Rechaza el contenido largo |
 | C2-08 | Ver un tag existente | Muestra vista previa |
+| C2-08b | Ver un nombre inválido o un tag embed | Rechaza el nombre o informa que no es un tag de texto |
 | C2-09 | Editar un tag existente | Actualiza el contenido |
 | C2-09b | Editar un tag con texto vacío | Rechaza el cambio y conserva el contenido anterior |
 | C2-10 | Editar o ver un tag inexistente | Mensaje controlado de tag no encontrado |
