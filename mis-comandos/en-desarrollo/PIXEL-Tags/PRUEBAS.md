@@ -6,6 +6,7 @@
 
 - [ ] Crear CC1 con trigger type **Command** y trigger `tag`.
 - [ ] Crear CC2 con trigger type **Command** y trigger `tag-admin`.
+- [ ] Crear CC3 con trigger type **Command** y trigger `tag-admin-embed` solo si se van a probar embeds; es un prototipo separado.
 - [ ] Confirmar el activador real del servidor; ambos códigos usan `.ServerPrefix` en sus mensajes de ayuda.
 - [ ] Hacer las primeras pruebas en un canal privado de pruebas.
 - [ ] No importar ni editar datos de producción: esta versión solo admite tags de texto.
@@ -38,6 +39,7 @@
 | C2-07 | Crear o editar texto superior a 1800 caracteres | Rechaza el contenido largo |
 | C2-08 | Ver un tag existente | Muestra vista previa |
 | C2-09 | Editar un tag existente | Actualiza el contenido |
+| C2-09b | Editar un tag con texto vacío | Rechaza el cambio y conserva el contenido anterior |
 | C2-10 | Editar o ver un tag inexistente | Mensaje controlado de tag no encontrado |
 | C2-11 | Borrar sin escribir `confirmar` | No borra; explica la confirmación requerida |
 | C2-12 | Borrar con confirmación explícita un tag de prueba | Elimina el tag y confirma |
