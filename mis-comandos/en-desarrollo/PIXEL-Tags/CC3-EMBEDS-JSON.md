@@ -47,8 +47,39 @@ Este bloque es un **prototipo de validación y almacenamiento**. Añade un coman
   {{- else -}}
     {{- /* JSON inválido devuelve error de plantilla; no hay captura local tipo try/catch confirmada. */ -}}
     {{- $parsed := jsonToSdict $raw -}}
-    {{- if not (or ($parsed.HasKey "title") ($parsed.HasKey "description") ($parsed.HasKey "url") ($parsed.HasKey "color") ($parsed.HasKey "image") ($parsed.HasKey "thumbnail") ($parsed.HasKey "author") ($parsed.HasKey "footer") ($parsed.HasKey "fields")) -}}
+    {{- $hasEmbedField := or ($parsed.HasKey "title") ($parsed.HasKey "description") ($parsed.HasKey "url") ($parsed.HasKey "color") ($parsed.HasKey "image") ($parsed.HasKey "thumbnail") ($parsed.HasKey "author") ($parsed.HasKey "footer") ($parsed.HasKey "fields") -}}
+    {{- $validShape := true -}}
+    {{- range $nested := cslice "author" "footer" "image" "thumbnail" -}}
+      {{- if $parsed.HasKey $nested -}}
+        {{- if ne (kindOf ($parsed.Get $nested) true) "map" -}}
+          {{- $validShape = false -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+    {{- if $parsed.HasKey "fields" -}}
+      {{- $rawFields := $parsed.Get "fields" -}}
+      {{- if ne (kindOf $rawFields true) "slice" -}}
+        {{- $validShape = false -}}
+      {{- else if gt (len $rawFields) 25 -}}
+        {{- $validShape = false -}}
+      {{- else -}}
+        {{- range $field := $rawFields -}}
+          {{- if ne (kindOf $field true) "map" -}}
+            {{- $validShape = false -}}
+          {{- else -}}
+            {{- if or (not (index $field "name")) (not (index $field "value")) -}}
+              {{- $validShape = false -}}
+            {{- else if or (ne (kindOf (index $field "name") true) "string") (ne (kindOf (index $field "value") true) "string") -}}
+              {{- $validShape = false -}}
+            {{- end -}}
+          {{- end -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+    {{- if not $hasEmbedField -}}
       {{- sendMessage nil "⚠️ No encontré campos típicos de embed. Revisa el JSON." -}}
+    {{- else if not $validShape -}}
+      {{- sendMessage nil "⚠️ La estructura de author/footer/image/thumbnail o fields no es válida. Revisa que sean objetos y que fields sea una lista de objetos con name y value; máximo 25 fields." -}}
     {{- else -}}
       {{- dbSet 0 $key (sdict "name" $name "type" "embed-json" "content" $raw) -}}
       {{- sendMessage nil (print "✅ Se guardó el tag embed `" $name "`. Pruébalo con `" $prefix "tag " $name "` en el canal de pruebas.") -}}
