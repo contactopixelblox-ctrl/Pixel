@@ -3,7 +3,7 @@
 - **Estado:** En desarrollo; revisión estática realizada, aún no probado en un servidor YAGPDB.
 - **Trigger de YAGPDB:** Command
 - **Nombre del trigger:** `tag`
-- **Invocación prevista:** ` ;tag` (sin el espacio: ` ;` debe ser el activador real del servidor).
+- **Invocación prevista:** `;tag` (solo si `;` es el activador real del servidor).
 - **Objetivo:** ayuda, listar tags y publicar un tag de texto ya guardado.
 - **Permisos necesarios:** acceso de miembros al comando; restringe el CC a los canales donde se pueda usar.
 - **Variables o claves de DB utilizadas:** usuario DB global `0`; claves `pixeltags_v1:tag:<nombre-normalizado>`.
@@ -80,7 +80,7 @@ Copia todo el bloque en la respuesta del Custom Command:
 4. En **Trigger**, escribe solo `tag` (no escribas ` ;tag` ni el prefijo).
 5. Antes de guardar, confirma en el panel que el activador del servidor es `;`. Si es otro, la invocación será ese activador seguido de `tag`.
 6. Pega el código completo y guarda.
-7. Ejecuta ` ;tag` y ` ;tag lista` (sin el espacio inicial) en un canal de pruebas. Como todavía no existe CC de administración, la lista debería indicar que no hay tags.
+7. Ejecuta `;tag` y `;tag lista` en un canal de pruebas. Como todavía no existe CC de administración, la lista debería indicar que no hay tags.
 
 ## Esquema de datos que este CC espera
 
