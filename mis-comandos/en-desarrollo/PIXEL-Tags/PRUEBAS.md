@@ -56,17 +56,17 @@
 | E3-02 | Intentar crear un embed con nombre inválido | Rechaza el nombre |
 | E3-03 | Intentar duplicar un nombre existente | No sobrescribe el tag |
 | E3-04 | Probar JSON válido con title y description | Guarda el JSON original como tipo `embed-json` |
-| E3-05 | Probar JSON mal formado en canal de pruebas | Registrar el error exacto; todavía no se garantiza respuesta controlada |
+| E3-05 | Probar JSON mal formado en canal de pruebas | `catch` muestra un aviso controlado; confirmar en runtime |
 | E3-06 | Probar JSON multilínea con activador personalizado | La extracción conserva el JSON completo |
 | E3-07 | Consultar un tag `embed-json` válido desde CC1 | Publica el embed con `cembed`; pendiente de prueba real |
-| E3-08 | JSON con `author`, `footer`, `image` y `thumbnail` anidados | CC1 normaliza los objetos anidados antes de llamar a `cembed`; comprobar en runtime |
-| E3-09 | JSON con `fields` como arreglo de objetos | CC1 transforma cada elemento en `sdict` y conserva `inline`; comprobar en runtime |
+| E3-08 | JSON con `author`, `footer`, `image` y `thumbnail` anidados | CC1 valida que sean objetos y los convierte antes de llamar a `cembed`; comprobar en runtime |
+| E3-09 | JSON con `fields` como arreglo de objetos | CC1 valida la lista (máximo 25) y transforma cada objeto en `sdict`; comprobar en runtime |
 | E3-10 | `author`, `footer`, `image` o `thumbnail` como texto/número en vez de objeto | CC3 rechaza la estructura antes de guardar |
 | E3-11 | `fields` como texto u objeto en vez de lista | CC3 rechaza la estructura antes de guardar |
 | E3-12 | `fields` con más de 25 elementos | CC3 rechaza la estructura antes de guardar |
 | E3-13 | Un elemento de `fields` sin `name`/`value` o con valores no textuales | CC3 rechaza la estructura antes de guardar |
 
-**Advertencia:** CC3 valida tipos básicos de objetos anidados y `fields` antes de guardar; CC1 normaliza esos objetos antes de `cembed`. Ambos cambios siguen pendientes de prueba en un servidor real. `jsonToSdict` devuelve error con JSON inválido y no se ha confirmado una forma de capturarlo dentro del template; no probar JSON inválido en producción. El trigger de CC3 es `tag-admin-embed`, separado de `tag-admin`.
+**Advertencia:** CC3 valida tipos básicos de objetos anidados y `fields` antes de guardar; CC1 valida y convierte esos objetos antes de `cembed`. CC3 envuelve el parseo y la validación con `try`/`catch`, pero el comportamiento debe confirmarse en un servidor privado. El trigger de CC3 es `tag-admin-embed`, separado de `tag-admin`.
 
 ## Integridad y límites
 
