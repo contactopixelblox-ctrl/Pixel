@@ -9,7 +9,12 @@
 
 ## Decisión técnica
 
-La documentación oficial confirma que `jsonToSdict` convierte JSON en un diccionario, `sdict.Get` permite acceder a claves y `cembed` construye embeds en Custom Commands. También indica que `jsonToSdict` devuelve un error si el JSON no es válido; por ello, el prototipo no debe considerarse listo hasta diseñar y probar una respuesta de error controlada. En este primer corte, el código guarda el JSON validado como texto y no intenta ejecutar contenido arbitrario.
+La revisión del código fuente oficial confirma dos detalles importantes:
+
+- `jsonToSdict` devuelve un error cuando el JSON no es válido. En el sistema de plantillas, ese error puede interrumpir la ejecución; no hemos encontrado una función `try/catch` documentada que permita convertirlo en un mensaje controlado.
+- `cembed` acepta un diccionario y lo convierte a la estructura de embed de Discord. Por eso CC1 ya contiene una conversión estática: parsea el JSON guardado y llama a `cembed`.
+
+El flujo esperado es: CC3 recibe y parsea JSON válido, guarda el texto original como `embed-json`, y CC1 lo convierte al consultarlo. La conversión está revisada en el código, pero aún no probada en un servidor real. No uses JSON mal formado en producción.
 
 ## Código de CC3 — crear tag embed
 
