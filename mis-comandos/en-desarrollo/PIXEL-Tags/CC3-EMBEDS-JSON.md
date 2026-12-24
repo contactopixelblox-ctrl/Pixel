@@ -112,7 +112,7 @@ Usa una URL de imagen real al probar. El ejemplo no demuestra que el enlace exis
 2. CC3 guarda el JSON original; CC1 lo convierte a `cembed` al consultarlo. La integración solo está revisada estáticamente.
 3. La conversión de CC1 está implementada estáticamente, pero no está probada en YAGPDB real.
 4. La expresión regular de extracción se corrigió para usar el escape de Go-template/regexp esperado (`\\s` y `\\S` dentro de la cadena del template). Aun así, debe verificarse con el activador real, JSON multilínea y nombres válidos; no se ha ejecutado en YAGPDB.
-5. La validación inicial acepta ahora también objetos que solo contienen `url`, `color`, `author` o `footer`; antes rechazaba algunos embeds válidos que no tenían title/description/image/thumbnail/fields. La validación sigue siendo preliminar: faltan tipos, longitudes, URLs y límite de campos de Discord.
+5. La validación ahora comprueba que `author`, `footer`, `image` y `thumbnail` sean objetos; que `fields` sea una lista de máximo 25 objetos; y que cada campo tenga `name` y `value` de tipo texto. Aún faltan comprobaciones completas de longitudes, URLs, tipos de `color` y todos los límites de Discord.
 6. No está probado en un servidor YAGPDB real.
 
 ## Siguiente paso técnico
