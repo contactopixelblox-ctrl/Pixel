@@ -6,7 +6,7 @@
 - **Invocación:** `<activador>tag-admin`; el código usa `.ServerPrefix` para mostrar instrucciones con el activador configurado.
 - **Permisos:** comprobación interna de `Administrator`; además, limita este CC a canales administrativos desde el panel si quieres.
 - **Base de datos compartida con CC1:** User ID `0`; clave `pixeltags_v1:tag:<nombre>`.
-- **Alcance:** crear, editar, borrar y ver tags de texto. No gestiona embeds, alias, roles configurables ni importación/exportación.
+- **Alcance:** crear, editar, borrar y ver tags de texto. No gestiona embeds, alias, roles configurables ni importación/exportación. La edición rechaza registros de otros tipos para evitar convertir un embed a texto.
 
 ## Código completo
 
@@ -50,8 +50,11 @@
       {{- $body := joinStr " " (slice $args 2) -}}
       {{- if or (gt (len $name) 64) (reFind `[^a-z0-9_-]` $name) -}}
         {{- sendMessage nil "⚠️ Nombre no válido. Usa letras sin tildes, números, guion o guion bajo; máximo 64 caracteres." -}}
-      {{- else if not (dbGet 0 $key) -}}
+      {{- $existing := dbGet 0 $key -}}
+      {{- if not $existing -}}
         {{- sendMessage nil (print "❌ No existe el tag `" $name "`. Créalo primero.") -}}
+      {{- else if ne ($existing.Value.Get "type") "text" -}}
+        {{- sendMessage nil "⛔ Este comando solo edita tags de texto. No se modificó el registro de otro tipo." -}}
       {{- else if gt (len $body) 1800 -}}
         {{- sendMessage nil "⚠️ El texto supera 1800 caracteres. Reduce su longitud para evitar fallos al publicarlo." -}}
       {{- else -}}
@@ -109,7 +112,7 @@
 - La comprobación `hasPermissions .Permissions.Administrator` sigue el patrón usado en ejemplos de YAGPDB; aun así, probarla en un CC real. También probar `joinStr`, `slice`, `sdict.Get` y `cembed`.
 - Probar permiso denegado para una cuenta sin Administrador.
 - Probar nombres inválidos, tag duplicado, texto vacío/incompleto, texto largo, edición y borrado confirmado.
-- La edición reescribe el registro del tag como tipo texto; no usar todavía para registros de otros tipos.
+- La edición comprueba el tipo del registro y rechaza tags que no sean `text`; el borrado sí permite eliminar cualquier tipo de tag por nombre.
 
 ## Documentación consultada
 
