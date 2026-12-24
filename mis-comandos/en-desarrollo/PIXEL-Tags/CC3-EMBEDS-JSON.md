@@ -47,7 +47,7 @@ Este bloque es un **prototipo de validación y almacenamiento**. Añade un coman
   {{- else -}}
     {{- /* JSON inválido devuelve error de plantilla; no hay captura local tipo try/catch confirmada. */ -}}
     {{- $parsed := jsonToSdict $raw -}}
-    {{- if not (or ($parsed.HasKey "title") ($parsed.HasKey "description") ($parsed.HasKey "image") ($parsed.HasKey "thumbnail") ($parsed.HasKey "fields")) -}}
+    {{- if not (or ($parsed.HasKey "title") ($parsed.HasKey "description") ($parsed.HasKey "url") ($parsed.HasKey "color") ($parsed.HasKey "image") ($parsed.HasKey "thumbnail") ($parsed.HasKey "author") ($parsed.HasKey "footer") ($parsed.HasKey "fields")) -}}
       {{- sendMessage nil "⚠️ No encontré campos típicos de embed. Revisa el JSON." -}}
     {{- else -}}
       {{- dbSet 0 $key (sdict "name" $name "type" "embed-json" "content" $raw) -}}
@@ -81,7 +81,7 @@ Usa una URL de imagen real al probar. El ejemplo no demuestra que el enlace exis
 2. CC3 guarda el JSON original; CC1 lo convierte a `cembed` al consultarlo. La integración solo está revisada estáticamente.
 3. La conversión de CC1 está implementada estáticamente, pero no está probada en YAGPDB real.
 4. La expresión regular de extracción se corrigió para usar el escape de Go-template/regexp esperado (`\\s` y `\\S` dentro de la cadena del template). Aun así, debe verificarse con el activador real, JSON multilínea y nombres válidos; no se ha ejecutado en YAGPDB.
-5. La validación de campos es preliminar; falta validar tipos, longitud de título/descripción/campos, URLs y el límite de campos de Discord.
+5. La validación inicial acepta ahora también objetos que solo contienen `url`, `color`, `author` o `footer`; antes rechazaba algunos embeds válidos que no tenían title/description/image/thumbnail/fields. La validación sigue siendo preliminar: faltan tipos, longitudes, URLs y límite de campos de Discord.
 6. No está probado en un servidor YAGPDB real.
 
 ## Siguiente paso técnico
