@@ -9,7 +9,7 @@
 - [ ] Crear CC3 con trigger type **Command** y trigger `tag-admin-embed` solo si se van a probar embeds; es un prototipo separado.
 - [ ] Confirmar el activador real del servidor; ambos códigos usan `.ServerPrefix` en sus mensajes de ayuda.
 - [ ] Hacer las primeras pruebas en un canal privado de pruebas.
-- [ ] No importar ni editar datos de producción: esta versión solo admite tags de texto.
+- [ ] No importar ni editar datos de producción: CC2 administra tags de texto; CC3 y la publicación de embeds JSON siguen siendo experimentales y requieren pruebas en un servidor privado.
 - [ ] Confirmar que ambos CC están habilitados y que no existe otro comando con el mismo trigger que interfiera.
 
 ## CC1 — Consulta
