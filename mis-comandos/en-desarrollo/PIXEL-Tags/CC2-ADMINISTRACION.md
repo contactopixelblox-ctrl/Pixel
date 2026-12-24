@@ -18,7 +18,7 @@
 {{- else if eq (len $args) 0 -}}
   {{- sendMessage nil (cembed
       "title" "🛠️ PIXEL Tags · Administración"
-      "description" (print "Usa `" $prefix "tag-admin crear <nombre> <texto>`, `" $prefix "tag-admin editar <nombre> <texto>`, `" $prefix "tag-admin ver <nombre>` o `" $prefix "tag-admin borrar <nombre> confirmar.")
+      "description" (print "Usa `" $prefix "tag-admin crear <nombre> <texto>`, `" $prefix "tag-admin editar <nombre> <texto>`, `" $prefix "tag-admin ver <nombre>` o `" $prefix "tag-admin borrar <nombre> confirmar`")
       "color" 5793266
   ) -}}
 {{- else -}}
