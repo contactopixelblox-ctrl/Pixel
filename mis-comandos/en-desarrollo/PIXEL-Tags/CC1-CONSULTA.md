@@ -3,7 +3,7 @@
 - **Estado:** En desarrollo; revisión estática realizada, aún no probado en un servidor YAGPDB.
 - **Trigger de YAGPDB:** Command
 - **Nombre del trigger:** `tag`
-- **Invocación prevista:** `<activador> tag` (usa el activador configurado en YAGPDB).
+- **Invocación prevista:** `<activador>tag` (sin espacio entre el activador y el nombre del comando; usa el activador configurado en YAGPDB).
 - **Objetivo:** ayuda, listar tags y publicar tags guardados de tipo `text` y `embed-json` (estos últimos solo si fueron creados con JSON válido por CC3).
 - **Permisos necesarios:** acceso de miembros al comando; restringe el CC a los canales donde se pueda usar.
 - **Variables o claves de DB utilizadas:** usuario DB global `0`; claves `pixeltags_v1:tag:<nombre-normalizado>`.
