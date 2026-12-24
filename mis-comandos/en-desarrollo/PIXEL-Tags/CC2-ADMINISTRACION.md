@@ -32,6 +32,8 @@
       {{- $body := joinStr " " (slice $args 2) -}}
       {{- if or (gt (len $name) 64) (reFind `[^a-z0-9_-]` $name) -}}
         {{- sendMessage nil "⚠️ Nombre no válido. Usa letras sin tildes, números, guion o guion bajo; máximo 64 caracteres." -}}
+      {{- else if eq (trimSpace $body) "" -}}
+        {{- sendMessage nil "⚠️ El texto no puede estar vacío." -}}
       {{- else if dbGet 0 $key -}}
         {{- sendMessage nil (print "⚠️ El tag `" $name "` ya existe. Usa editar para cambiarlo.") -}}
       {{- else if gt (len $body) 1800 -}}
@@ -71,11 +73,17 @@
       {{- sendMessage nil (print "Uso: `" $prefix "tag-admin ver <nombre>`") -}}
     {{- else -}}
       {{- $name := lower (index $args 1) -}}
-      {{- $entry := dbGet 0 (print "pixeltags_v1:tag:" $name) -}}
-      {{- if not $entry -}}
-        {{- sendMessage nil (print "❌ No existe el tag `" $name "`.") -}}
+      {{- if or (gt (len $name) 64) (reFind `[^a-z0-9_-]` $name) -}}
+        {{- sendMessage nil "⚠️ Nombre no válido." -}}
       {{- else -}}
-        {{- sendMessage nil (cembed "title" (print "Vista previa: " $name) "description" ($entry.Value.Get "content") "color" 5793266) -}}
+        {{- $entry := dbGet 0 (print "pixeltags_v1:tag:" $name) -}}
+        {{- if not $entry -}}
+          {{- sendMessage nil (print "❌ No existe el tag `" $name "`.") -}}
+        {{- else if ne ($entry.Value.Get "type") "text" -}}
+          {{- sendMessage nil "ℹ️ Este tag no es de texto. Consulta los embeds con el comando tag normal." -}}
+        {{- else -}}
+          {{- sendMessage nil (cembed "title" (print "Vista previa: " $name) "description" ($entry.Value.Get "content") "color" 5793266) -}}
+        {{- end -}}
       {{- end -}}
     {{- end -}}
   {{- else if eq $action "borrar" -}}
