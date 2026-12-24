@@ -85,17 +85,25 @@ Copia todo el bloque en la respuesta del Custom Command:
             {{- end -}}
             {{- if $parsed.HasKey "fields" -}}
               {{- $rawFields := $parsed.Get "fields" -}}
-              {{- $fields := cslice -}}
-              {{- range $field := $rawFields -}}
-                {{- $converted := sdict -}}
-                {{- range $key, $item := $field -}}
-                  {{- $converted.Set $key $item -}}
+              {{- if ne (kindOf $rawFields true) "slice" -}}
+                {{- sendMessage nil "⚠️ Este embed tiene una estructura de fields inválida." -}}
+              {{- else -}}
+                {{- $fields := cslice -}}
+                {{- range $field := $rawFields -}}
+                  {{- if eq (kindOf $field true) "map" -}}
+                    {{- $converted := sdict -}}
+                    {{- range $key, $item := $field -}}
+                      {{- $converted.Set $key $item -}}
+                    {{- end -}}
+                    {{- $fields = $fields.Append $converted -}}
+                  {{- end -}}
                 {{- end -}}
-                {{- $fields = $fields.Append $converted -}}
+                {{- $parsed.Set "fields" $fields -}}
+                {{- sendMessage nil (cembed $parsed) -}}
               {{- end -}}
-              {{- $parsed.Set "fields" $fields -}}
+            {{- else -}}
+              {{- sendMessage nil (cembed $parsed) -}}
             {{- end -}}
-            {{- sendMessage nil (cembed $parsed) -}}
           {{- end -}}
         {{- else -}}
           {{- sendMessage nil "⚠️ Este tipo de tag todavía no está soportado." -}}
