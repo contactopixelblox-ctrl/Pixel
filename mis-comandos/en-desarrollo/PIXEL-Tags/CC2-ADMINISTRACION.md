@@ -3,7 +3,7 @@
 - **Estado:** prototipo escrito; revisión estática inicial, no probado en un servidor YAGPDB.
 - **Trigger Type:** Command
 - **Trigger:** `tag-admin`
-- **Invocación prevista:** `;tag-admin` (solo si el activador real del servidor es `;`).
+- **Invocación:** `<activador>tag-admin`; el código usa `.ServerPrefix` para mostrar instrucciones con el activador configurado.
 - **Permisos:** comprobación interna de `Administrator`; además, limita este CC a canales administrativos desde el panel si quieres.
 - **Base de datos compartida con CC1:** User ID `0`; clave `pixeltags_v1:tag:<nombre>`.
 - **Alcance:** crear, editar, borrar y ver tags de texto. No gestiona embeds, alias, roles configurables ni importación/exportación.
@@ -11,20 +11,21 @@
 ## Código completo
 
 ```go
+{{- $prefix := .ServerPrefix -}}
 {{- $args := .CmdArgs -}}
 {{- if not (hasPermissions .Permissions.Administrator) -}}
   {{- sendMessage nil "⛔ Solo administradores pueden gestionar los tags." -}}
 {{- else if eq (len $args) 0 -}}
   {{- sendMessage nil (cembed
       "title" "🛠️ PIXEL Tags · Administración"
-      "description" "Usa `;tag-admin crear <nombre> <texto>`, `;tag-admin editar <nombre> <texto>`, `;tag-admin ver <nombre>` o `;tag-admin borrar <nombre> confirmar`."
+      "description" (print "Usa `" $prefix "tag-admin crear <nombre> <texto>`, `" $prefix "tag-admin editar <nombre> <texto>`, `" $prefix "tag-admin ver <nombre>` o `" $prefix "tag-admin borrar <nombre> confirmar.")
       "color" 5793266
   ) -}}
 {{- else -}}
   {{- $action := lower (index $args 0) -}}
   {{- if eq $action "crear" -}}
     {{- if lt (len $args) 3 -}}
-      {{- sendMessage nil "Uso: `;tag-admin crear <nombre> <texto>`" -}}
+      {{- sendMessage nil (print "Uso: `" $prefix "tag-admin crear <nombre> <texto>`") -}}
     {{- else -}}
       {{- $name := lower (index $args 1) -}}
       {{- $key := print "pixeltags_v1:tag:" $name -}}
@@ -42,7 +43,7 @@
     {{- end -}}
   {{- else if eq $action "editar" -}}
     {{- if lt (len $args) 3 -}}
-      {{- sendMessage nil "Uso: `;tag-admin editar <nombre> <texto>`" -}}
+      {{- sendMessage nil (print "Uso: `" $prefix "tag-admin editar <nombre> <texto>`") -}}
     {{- else -}}
       {{- $name := lower (index $args 1) -}}
       {{- $key := print "pixeltags_v1:tag:" $name -}}
@@ -60,7 +61,7 @@
     {{- end -}}
   {{- else if eq $action "ver" -}}
     {{- if ne (len $args) 2 -}}
-      {{- sendMessage nil "Uso: `;tag-admin ver <nombre>`" -}}
+      {{- sendMessage nil (print "Uso: `" $prefix "tag-admin ver <nombre>`") -}}
     {{- else -}}
       {{- $name := lower (index $args 1) -}}
       {{- $entry := dbGet 0 (print "pixeltags_v1:tag:" $name) -}}
@@ -72,9 +73,9 @@
     {{- end -}}
   {{- else if eq $action "borrar" -}}
     {{- if ne (len $args) 3 -}}
-      {{- sendMessage nil "Uso: `;tag-admin borrar <nombre> confirmar`" -}}
+      {{- sendMessage nil (print "Uso: `" $prefix "tag-admin borrar <nombre> confirmar`") -}}
     {{- else if ne (lower (index $args 2)) "confirmar" -}}
-      {{- sendMessage nil "⚠️ Para confirmar, escribe exactamente: `;tag-admin borrar <nombre> confirmar`" -}}
+      {{- sendMessage nil (print "⚠️ Para confirmar, escribe exactamente: `" $prefix "tag-admin borrar <nombre> confirmar`") -}}
     {{- else -}}
       {{- $name := lower (index $args 1) -}}
       {{- $key := print "pixeltags_v1:tag:" $name -}}
@@ -98,14 +99,14 @@
 1. En YAGPDB → Custom Commands, crea un comando nuevo.
 2. En **Trigger Type**, selecciona **Command**.
 3. En **Trigger**, escribe `tag-admin` sin el activador.
-4. Confirma que el activador del servidor sea `;` para que los ejemplos ` ;tag-admin ...` funcionen.
+4. Ejecuta el comando con el activador configurado en tu servidor; el código muestra ese activador automáticamente en las instrucciones.
 5. Pega el bloque completo y guarda.
-6. En un canal de prueba, prueba primero `;tag-admin`, luego crear, ver, editar y borrar un tag de prueba.
+6. En un canal de prueba, prueba primero `<activador>tag-admin`, luego crear, ver, editar y borrar un tag de prueba (reemplaza `<activador>` por el real).
 
 ## Pruebas pendientes
 
 - No se ha ejecutado en el runtime de YAGPDB; la revisión estática no sustituye la prueba real.
-- Verificar en un servidor de prueba la disponibilidad y comportamiento de `hasPermissions .Permissions.Administrator`, `joinStr`, `slice`, `sdict.Get` y la salida de `cembed`.
+- La comprobación `hasPermissions .Permissions.Administrator` sigue el patrón usado en ejemplos de YAGPDB; aun así, probarla en un CC real. También probar `joinStr`, `slice`, `sdict.Get` y `cembed`.
 - Probar permiso denegado para una cuenta sin Administrador.
 - Probar nombres inválidos, tag duplicado, texto vacío/incompleto, texto largo, edición y borrado confirmado.
 - La edición reescribe el registro del tag como tipo texto; no usar todavía para registros de otros tipos.
