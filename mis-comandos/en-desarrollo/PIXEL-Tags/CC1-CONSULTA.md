@@ -70,11 +70,14 @@ Copia todo el bloque en la respuesta del Custom Command:
             {{- sendMessage nil "⚠️ Este embed está vacío o tiene datos incompletos." -}}
           {{- else -}}
             {{- $parsed := jsonToSdict $body -}}
-            {{- /* Convert the JSON-decoded nested maps/slices into YAGPDB template types. */ -}}
+            {{- /* Validate and convert JSON nested objects before calling cembed. */ -}}
+            {{- $validEmbed := true -}}
             {{- range $nested := cslice "author" "footer" "image" "thumbnail" -}}
               {{- if $parsed.HasKey $nested -}}
                 {{- $value := $parsed.Get $nested -}}
-                {{- if eq (kindOf $value true) "map" -}}
+                {{- if ne (kindOf $value true) "map" -}}
+                  {{- $validEmbed = false -}}
+                {{- else -}}
                   {{- $converted := sdict -}}
                   {{- range $key, $item := $value -}}
                     {{- $converted.Set $key $item -}}
@@ -86,11 +89,15 @@ Copia todo el bloque en la respuesta del Custom Command:
             {{- if $parsed.HasKey "fields" -}}
               {{- $rawFields := $parsed.Get "fields" -}}
               {{- if ne (kindOf $rawFields true) "slice" -}}
-                {{- sendMessage nil "⚠️ Este embed tiene una estructura de fields inválida." -}}
+                {{- $validEmbed = false -}}
+              {{- else if gt (len $rawFields) 25 -}}
+                {{- $validEmbed = false -}}
               {{- else -}}
                 {{- $fields := cslice -}}
                 {{- range $field := $rawFields -}}
-                  {{- if eq (kindOf $field true) "map" -}}
+                  {{- if ne (kindOf $field true) "map" -}}
+                    {{- $validEmbed = false -}}
+                  {{- else -}}
                     {{- $converted := sdict -}}
                     {{- range $key, $item := $field -}}
                       {{- $converted.Set $key $item -}}
@@ -99,10 +106,12 @@ Copia todo el bloque en la respuesta del Custom Command:
                   {{- end -}}
                 {{- end -}}
                 {{- $parsed.Set "fields" $fields -}}
-                {{- sendMessage nil (cembed $parsed) -}}
               {{- end -}}
-            {{- else -}}
+            {{- end -}}
+            {{- if $validEmbed -}}
               {{- sendMessage nil (cembed $parsed) -}}
+            {{- else -}}
+              {{- sendMessage nil "⚠️ Este embed contiene objetos anidados o fields inválidos. Revisa author, footer, image, thumbnail y que fields sea una lista de máximo 25 objetos." -}}
             {{- end -}}
           {{- end -}}
         {{- else -}}
