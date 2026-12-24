@@ -7,7 +7,7 @@
 - **Objetivo:** ayuda, listar tags y publicar tags guardados de tipo `text` y `embed-json` (estos últimos solo si fueron creados con JSON válido por CC3).
 - **Permisos necesarios:** acceso de miembros al comando; restringe el CC a los canales donde se pueda usar.
 - **Variables o claves de DB utilizadas:** usuario DB global `0`; claves `pixeltags_v1:tag:<nombre-normalizado>`.
-- **Dependencias:** requiere que exista un tag con valor estructurado `sdict "name" <nombre> "type" "text" "content" <texto>`. El CC de administración que guardará los tags se implementará después.
+- **Dependencias:** comparte la clave `pixeltags_v1:tag:<nombre>` y el usuario DB global `0` con CC2 (administración).
 
 > **Alcance actual del prototipo:** publica tags de tipo `text` y convierte tags `embed-json` guardados por CC3 mediante `jsonToSdict` + `cembed`. Imágenes como adjuntos, alias, permisos configurables e importación/exportación siguen pendientes. Requiere prueba real en YAGPDB.
 
@@ -75,7 +75,11 @@ Copia todo el bloque en la respuesta del Custom Command:
               {{- if $parsed.HasKey $nested -}}
                 {{- $value := $parsed.Get $nested -}}
                 {{- if eq (kindOf $value true) "map" -}}
-                  {{- $parsed.Set $nested (sdict $value) -}}
+                  {{- $converted := sdict -}}
+                  {{- range $key, $item := $value -}}
+                    {{- $converted.Set $key $item -}}
+                  {{- end -}}
+                  {{- $parsed.Set $nested $converted -}}
                 {{- end -}}
               {{- end -}}
             {{- end -}}
@@ -83,7 +87,11 @@ Copia todo el bloque en la respuesta del Custom Command:
               {{- $rawFields := $parsed.Get "fields" -}}
               {{- $fields := cslice -}}
               {{- range $field := $rawFields -}}
-                {{- $fields = $fields.Append (sdict $field) -}}
+                {{- $converted := sdict -}}
+                {{- range $key, $item := $field -}}
+                  {{- $converted.Set $key $item -}}
+                {{- end -}}
+                {{- $fields = $fields.Append $converted -}}
               {{- end -}}
               {{- $parsed.Set "fields" $fields -}}
             {{- end -}}
