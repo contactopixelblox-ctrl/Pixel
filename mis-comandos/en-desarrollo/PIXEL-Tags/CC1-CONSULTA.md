@@ -114,7 +114,7 @@ Copia todo el bloque en la respuesta del Custom Command:
 4. En **Trigger**, escribe solo `tag` (no escribas ` ;tag` ni el prefijo).
 5. Usa el activador configurado en tu servidor; el código toma el valor dinámicamente de `.ServerPrefix`.
 6. Pega el código completo y guarda.
-7. Ejecuta `<activador>tag` y `<activador>tag lista` en un canal de pruebas (reemplaza `<activador>` por el configurado en tu servidor). Como todavía no existe CC de administración, la lista debería indicar que no hay tags.
+7. Ejecuta `<activador>tag` y `<activador>tag lista` en un canal de pruebas (reemplaza `<activador>` por el configurado en tu servidor). Si instalaste CC2, crea primero un tag de texto; si aún no hay registros, la lista debe indicar que no hay tags.
 
 ## Esquema de datos que este CC espera
 
